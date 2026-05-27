@@ -362,12 +362,12 @@ class Simulation:
             if multiple_masses:
                 m_particles = state["mass"]
                 rho_tot += bin_particles(
-                    state["pos"], m_particles, self.dx, self.resolution, multiple_masses
+                    state["pos"], m_particles, self.dx, self.shape, multiple_masses
                 )
             else:
                 m_particles = self.params["particles"]["particle_mass"]
                 rho_tot += bin_particles(
-                    state["pos"], m_particles, self.dx, self.resolution, multiple_masses
+                    state["pos"], m_particles, self.dx, self.shape, multiple_masses
                 )
         if self.custom_density is not None:
             rho_tot += self.custom_density(state)
@@ -406,6 +406,7 @@ class Simulation:
         box_size = self.box_size
         _nx, _ny, _nz = self.shape
         num_cells = _nx * _ny * _nz
+        box_sizes = jnp.array([_nx * self.dx, _ny * self.dx, _nz * self.dx])
         m_per_hbar = self.m_per_hbar
 
         t_start = self.params["time"]["start"]
@@ -523,7 +524,7 @@ class Simulation:
                     state["rho"], state["vx"], state["vy"], state["vz"], dt, dx, c_sound
                 )
             if use_particles:
-                state["pos"] = particles_drift(state["pos"], state["vel"], dt, box_size)
+                state["pos"] = particles_drift(state["pos"], state["vel"], dt, box_sizes)
             if use_custom:
                 state = custom_drift(state, k_sq, dt)
             if use_hydro and accrete_gas:
